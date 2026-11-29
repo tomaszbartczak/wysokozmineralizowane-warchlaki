@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\TownType;
 use App\Repository\TownRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -31,6 +32,9 @@ class Town
     #[ORM\Column(length: 100)]
     private string $nameSearch;
 
+    #[ORM\Column(length: 10, enumType: TownType::class)]
+    private TownType $type;
+
     #[ORM\Column(length: 50)]
     private string $voivodeship;
 
@@ -47,9 +51,10 @@ class Town
     #[ORM\Column(nullable: true)]
     private ?int $population = null;
 
-    public function __construct(string $name, string $voivodeship, float $latitude, float $longitude)
+    public function __construct(string $name, TownType $type, string $voivodeship, float $latitude, float $longitude)
     {
         $this->setName($name);
+        $this->type = $type;
         $this->voivodeship = $voivodeship;
         $this->latitude = $latitude;
         $this->longitude = $longitude;
@@ -100,6 +105,18 @@ class Town
     public function getNameSearch(): string
     {
         return $this->nameSearch;
+    }
+
+    public function getType(): TownType
+    {
+        return $this->type;
+    }
+
+    public function setType(TownType $type): static
+    {
+        $this->type = $type;
+
+        return $this;
     }
 
     public function getVoivodeship(): string

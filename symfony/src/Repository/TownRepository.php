@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Town;
+use App\Enum\TownType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -17,8 +18,8 @@ class TownRepository extends ServiceEntityRepository
     }
 
     /**
-     * Podpowiedzi do wyszukiwarki (POG-1): miejscowości zaczynające się od frazy,
-     * większe miejscowości wyżej. Działa bez polskich znaków ("lodz" znajdzie "Łódź").
+     * Podpowiedzi do wyszukiwarki (POG-1): miejscowości zaczynające się od frazy.
+     * Kolejność: miasta przed wsiami, potem większe (jeśli znana liczba mieszkańców), potem alfabetycznie. Działa bez polskich znaków ("lodz" znajdzie "Łódź").
      *
      * @return list<Town>
      */
@@ -30,9 +31,12 @@ class TownRepository extends ServiceEntityRepository
         }
 
         return $this->createQueryBuilder('t')
+            ->addSelect('CASE WHEN t.type = :city THEN 0 ELSE 1 END AS HIDDEN cityFirst')
             ->where('t.nameSearch LIKE :prefix')
             ->setParameter('prefix', addcslashes($normalized, '%_').'%')
-            ->orderBy('t.population', 'DESC')
+            ->setParameter('city', TownType::City->value)
+            ->orderBy('cityFirst', 'ASC')
+            ->addOrderBy('t.population', 'DESC')
             ->addOrderBy('t.name', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()

@@ -1,0 +1,10 @@
+[
+    {"code": "SZC-01", "name": "Stacja Szczecin",     "meteorologist": "Anna Wietrzyk",       "latitude": 53.4285, "longitude": 14.5528},
+    {"code": "GDA-01", "name": "Stacja Gdańsk",       "meteorologist": "Piotr Mgliński",      "latitude": 54.3520, "longitude": 18.6466},
+    {"code": "SUW-01", "name": "Stacja Suwałki",      "meteorologist": "Ewa Szronowska",      "latitude": 54.1118, "longitude": 22.9309},
+    {"code": "POZ-01", "name": "Stacja Poznań",       "meteorologist": "Tomasz Burzyński",    "latitude": 52.4064, "longitude": 16.9252},
+    {"code": "WAW-01", "name": "Stacja Warszawa",     "meteorologist": "Katarzyna Słoneczna", "latitude": 52.2297, "longitude": 21.0122},
+    {"code": "JGR-01", "name": "Stacja Jelenia Góra", "meteorologist": "Michał Gradowski",    "latitude": 50.9044, "longitude": 15.7194},
+    {"code": "KRK-01", "name": "Stacja Kraków",       "meteorologist": "Maria Chmurka",       "latitude": 50.0647, "longitude": 19.9450},
+    {"code": "PRZ-01", "name": "Stacja Przemyśl",     "meteorologist": "Jan Deszczyński",     "latitude": 49.7838, "longitude": 22.7677}
+]
