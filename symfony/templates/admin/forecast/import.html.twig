@@ -1,0 +1,129 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Import prognoz meteorologów{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>Import prognoz meteorologów</h1>
+        <a class="btn" href="{{ path('admin_forecast_index') }}">← Lista prognoz</a>
+    </div>
+
+    <div class="card">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.file) }}
+            <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem">
+                {{ form_row(form.overwrite) }}
+                {{ form_row(form.dryRun) }}
+            </div>
+            {{ form_rest(form) }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Importuj plik</button>
+                <a class="btn" href="{{ path('admin_forecast_import_template', {format: 'csv'}) }}">Pobierz szablon CSV</a>
+                <a class="btn" href="{{ path('admin_forecast_import_template', {format: 'json'}) }}">Pobierz szablon JSON</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+    {% if result %}
+        <div class="card">
+            <h2 style="margin-top:0;font-size:1.1rem">
+                Wynik {{ result.dryRun ? '(tryb próbny — nic nie zapisano)' : 'importu' }}
+            </h2>
+            <p>{{ result.summary }}</p>
+
+            {% if result.hasErrors %}
+                <div class="flash flash-error">
+                    <strong>Błędy w pliku:</strong>
+                    <ul style="margin:.5rem 0 0;padding-left:1.25rem">
+                        {% for err in result.errors %}
+                            <li>{{ err }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if result.hiddenErrors > 0 %}
+                        <p class="muted" style="margin:.5rem 0 0">… i {{ result.hiddenErrors }} kolejnych błędów.</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                {% for warning in result.warnings %}
+                    <div class="flash flash-warning">{{ warning }}</div>
+                {% endfor %}
+
+                {% if result.issues is not empty %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Stacja</th>
+                                <th>Dzień wydania</th>
+                                <th>Przedziały</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in result.issues %}
+                                <tr>
+                                    <td><strong>{{ item.station }}</strong></td>
+                                    <td>{{ item.date }}</td>
+                                    <td>{{ item.entries }} / {{ slots_per_issue }}</td>
+                                    <td>
+                                        {% if item.status == 'created' %}
+                                            <span class="badge badge-success">{{ result.dryRun ? 'do utworzenia' : 'utworzono' }}</span>
+                                        {% elseif item.status == 'replaced' %}
+                                            <span class="badge badge-info">{{ result.dryRun ? 'do zastąpienia' : 'zastąpiono' }}</span>
+                                        {% else %}
+                                            <span class="badge badge-muted">pominięto</span>
+                                        {% endif %}
+                                        {% if item.note %}
+                                            <span class="muted">{{ item.note }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2 style="margin-top:0;font-size:1.1rem">Specyfikacja formatu</h2>
+        <p class="muted">
+            Jeden wiersz odpowiada jednemu przedziałowi 3h (00:00, 03:00, …, 21:00 czasu polskiego).
+            Pełne wydanie to {{ slots_per_issue }} przedziałów (dzień wydania + {{ days - 1 }} kolejnych dni).
+            Maksymalnie {{ max_rows|number_format(0, ',', ' ') }} wierszy w pliku.
+            Plik jest walidowany w całości przed zapisem — przy błędzie nic nie trafia do bazy.
+        </p>
+        <p><strong>Kolumny CSV</strong> (UTF-8, separator <code>,</code> lub <code>;</code>):</p>
+        <p><code>{{ columns|join(', ') }}</code></p>
+
+        <div class="table-wrap" style="margin-top:.75rem">
+            <table>
+                <thead><tr><th>Kolumna</th><th>Opis</th><th>Zakres / wartości</th></tr></thead>
+                <tbody>
+                {% for col, info in numeric %}
+                    <tr>
+                        <td><code>{{ col }}</code></td>
+                        <td>{{ info[0] }} ({{ info[1] }})</td>
+                        <td class="muted">{{ info[2] }} … {{ info[3] }}{{ info[4] ? ' (całkowita)' : '' }}</td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <td><code>condition</code></td>
+                    <td>stan pogody</td>
+                    <td class="muted">
+                        {% for c in conditions %}<code>{{ c.value }}</code> ({{ c.label }}){{ not loop.last ? ', ' }}{% endfor %}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted" style="margin-top:.75rem;margin-bottom:0">
+            Z poziomu konsoli działa dokładnie ten sam importer:
+            <code>php bin/console app:forecast:import plik.csv [--overwrite] [--dry-run]</code>.
+        </p>
+    </div>
+{% endblock %}

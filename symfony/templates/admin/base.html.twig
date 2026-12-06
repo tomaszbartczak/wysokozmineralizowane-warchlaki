@@ -46,13 +46,14 @@
         .badge-success { background: #dcfce7; color: #166534; }
         .badge-muted { background: #f4f4f5; color: var(--muted); }
         .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
         .flash { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid; }
         .flash-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
         .flash-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
         .flash-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
         .filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
         .filters label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); gap: .2rem; }
-        input[type=text], input[type=search], input[type=password], input[type=number], select {
+        input[type=text], input[type=search], input[type=password], input[type=number], input[type=date], select {
             font: inherit; padding: .45rem .6rem; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; min-width: 0;
         }
         input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
@@ -89,7 +90,8 @@
                 <a href="{{ path('admin_dashboard') }}" class="{{ route == 'admin_dashboard' ? 'active' }}">Pulpit</a>
                 <a href="{{ path('admin_town_index') }}" class="{{ route starts with 'admin_town' ? 'active' }}">Miejscowości</a>
                 <a href="{{ path('admin_station_index') }}" class="{{ route starts with 'admin_station' ? 'active' }}">Stacje meteo</a>
-                <a href="#" class="disabled" title="SCRUM-29 — w przygotowaniu">Prognozy</a>
+                <a href="{{ path('admin_forecast_index') }}" class="{{ route starts with 'admin_forecast' and route != 'admin_forecast_import' ? 'active' }}">Prognozy</a>
+                <a href="{{ path('admin_forecast_import') }}" class="{{ route == 'admin_forecast_import' ? 'active' }}">Import prognoz</a>
                 <div class="logout">
                     {% if app.user %}<div class="user">Zalogowano: {{ app.user.userIdentifier }}</div>{% endif %}
                     <a href="{{ logout_path('admin') }}">Wyloguj</a>

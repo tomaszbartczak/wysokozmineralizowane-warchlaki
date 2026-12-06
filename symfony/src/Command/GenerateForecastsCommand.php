@@ -72,7 +72,8 @@ class GenerateForecastsCommand extends Command
                 $existing = $this->issues->findOneByStationAndDate($station, $day);
 
                 if ($existing !== null) {
-                    if (!$force || $existing->getSource() === ForecastSource::Admin) {
+                    // Wydania admina i zaimportowane od meteorologów są chronione — nadpisujemy tylko własne.
+                    if (!$force || $existing->getSource()->isProtected()) {
                         ++$skipped;
                         continue;
                     }

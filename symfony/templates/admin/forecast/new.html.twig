@@ -1,0 +1,30 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Nowe wydanie prognozy{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>Nowe wydanie prognozy</h1>
+        <a class="btn" href="{{ path('admin_forecast_index') }}">← Lista wydań</a>
+    </div>
+
+    <div class="card">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-grid">
+                {{ form_row(form.station) }}
+                {{ form_row(form.issueDate) }}
+            </div>
+            <div style="margin-top:1rem">{{ form_row(form.prefill) }}</div>
+            {{ form_rest(form) }}
+            <p class="muted">
+                Wydanie dodane ręcznie ma źródło „admin” — komenda <code>app:forecast:generate --force</code> go nie nadpisze.
+                Jedna stacja może mieć tylko jedno wydanie na dzień.
+            </p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Utwórz i przejdź do edycji</button>
+                <a class="btn" href="{{ path('admin_forecast_index') }}">Anuluj</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

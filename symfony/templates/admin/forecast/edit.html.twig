@@ -1,0 +1,146 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Edycja prognozy: {{ issue.station.code }} ({{ issue.issueDate|date('d.m.Y') }}){% endblock %}
+
+{% block stylesheets %}
+    .forecast-table th, .forecast-table td { padding: .35rem .4rem; font-size: .85rem; }
+    .forecast-table input.cell, .forecast-table select.cell {
+        width: 5.2rem; padding: .25rem .35rem; font-size: .85rem;
+    }
+    .forecast-table select.cell-wide { width: 11rem; }
+    .forecast-table .day-sep td { border-top: 2px solid #d4d4d8; }
+    .forecast-table .slot-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .forecast-table .form-errors { font-size: .75rem; padding-left: .8rem; margin-top: .15rem; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .meta-items { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>
+            Prognoza: {{ issue.station.code }} ({{ issue.issueDate|date('d.m.Y') }})
+            {% if is_today %}
+                <span class="badge badge-success">dziś</span>
+            {% elseif is_yesterday %}
+                <span class="badge badge-info">wczoraj — oceny</span>
+            {% elseif is_future %}
+                <span class="badge badge-info">przyszłe</span>
+            {% else %}
+                <span class="badge badge-muted">historyczne</span>
+            {% endif %}
+        </h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            {% if previous %}
+                <a class="btn btn-sm" href="{{ path('admin_forecast_edit', {id: previous.id}) }}">← {{ previous.issueDate|date('d.m.Y') }}</a>
+            {% endif %}
+            {% if next %}
+                <a class="btn btn-sm" href="{{ path('admin_forecast_edit', {id: next.id}) }}">{{ next.issueDate|date('d.m.Y') }} →</a>
+            {% endif %}
+            <a class="btn" href="{{ path('admin_forecast_index', {station: issue.station.id}) }}">← Lista wydań</a>
+        </div>
+    </div>
+
+    <div class="card meta-bar">
+        <div class="meta-items">
+            <div>
+                <div class="muted" style="font-size:.8rem">Stacja</div>
+                <strong>{{ issue.station.name }}</strong> ({{ issue.station.meteorologistName }})
+            </div>
+            <div>
+                <div class="muted" style="font-size:.8rem">Źródło</div>
+                <span class="badge {{ issue.source.value == 'generator' ? 'badge-muted' : 'badge-info' }}">{{ issue.source.label }}</span>
+            </div>
+            <div>
+                <div class="muted" style="font-size:.8rem">Utworzono</div>
+                {{ issue.issuedAt|date('d.m.Y H:i') }}
+            </div>
+            <div>
+                <div class="muted" style="font-size:.8rem">Przedziały</div>
+                {{ entries|length }} / {{ slots_per_issue }}
+            </div>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <a class="btn btn-sm" href="{{ path('admin_forecast_export', {id: issue.id, format: 'csv'}) }}">Eksport CSV</a>
+            <a class="btn btn-sm" href="{{ path('admin_forecast_export', {id: issue.id, format: 'json'}) }}">Eksport JSON</a>
+        </div>
+    </div>
+
+    {% if entries|length < slots_per_issue %}
+        <div class="flash flash-warning" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+            <span>
+                To wydanie jest niepełne ({{ entries|length }} z {{ slots_per_issue }} przedziałów 3h).
+                Możesz automatycznie uzupełnić brakujące przedziały wartościami z generatora.
+            </span>
+            <form method="post" action="{{ path('admin_forecast_fill_missing', {id: issue.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('fill_forecast_' ~ issue.id) }}">
+                <button type="submit" class="btn btn-sm">Uzupełnij brakujące</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {% if entries is empty %}
+        <div class="card muted">Wydanie nie ma żadnych przedziałów.</div>
+    {% else %}
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="table-wrap">
+                <table class="forecast-table">
+                    <thead>
+                    <tr>
+                        <th>Termin</th>
+                        <th>Temp. (°C)</th>
+                        <th>Opad (mm)</th>
+                        <th>Szansa (%)</th>
+                        <th>Wiatr (km/h)</th>
+                        <th>Kier. (°)</th>
+                        <th>Zachm. (%)</th>
+                        <th>Wilg. (%)</th>
+                        <th>Ciśn. (hPa)</th>
+                        <th>Stan pogody</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% set prev_day = null %}
+                    {% for i, entryForm in form.entries %}
+                        {% set validFrom = entries[i].validFrom %}
+                        {% set day = validFrom|date('Y-m-d') %}
+                        <tr class="{{ prev_day is not null and prev_day != day ? 'day-sep' }}">
+                            <td class="slot-time">
+                                <strong>{{ validFrom|date('d.m') }}</strong> {{ validFrom|date('H:i') }}
+                            </td>
+                            <td>{{ form_widget(entryForm.temperature) }}{{ form_errors(entryForm.temperature) }}</td>
+                            <td>{{ form_widget(entryForm.precipitationMm) }}{{ form_errors(entryForm.precipitationMm) }}</td>
+                            <td>{{ form_widget(entryForm.precipitationProbability) }}{{ form_errors(entryForm.precipitationProbability) }}</td>
+                            <td>{{ form_widget(entryForm.windSpeed) }}{{ form_errors(entryForm.windSpeed) }}</td>
+                            <td>{{ form_widget(entryForm.windDirection) }}{{ form_errors(entryForm.windDirection) }}</td>
+                            <td>{{ form_widget(entryForm.cloudCover) }}{{ form_errors(entryForm.cloudCover) }}</td>
+                            <td>{{ form_widget(entryForm.humidity) }}{{ form_errors(entryForm.humidity) }}</td>
+                            <td>{{ form_widget(entryForm.pressure) }}{{ form_errors(entryForm.pressure) }}</td>
+                            <td>{{ form_widget(entryForm.condition) }}{{ form_errors(entryForm.condition) }}</td>
+                        </tr>
+                        {% set prev_day = day %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {{ form_rest(form) }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+                <a class="btn" href="{{ path('admin_forecast_index', {station: issue.station.id}) }}">Powrót do listy</a>
+            </div>
+        {{ form_end(form) }}
+    {% endif %}
+
+    <div class="card" style="margin-top:1.5rem">
+        <h2 style="margin-top:0;font-size:1.1rem">Usuwanie wydania</h2>
+        <p class="muted">
+            Usunięcie wydania usuwa też wszystkie jego przedziały 3h. Jeśli istnieje wcześniejsze wydanie tej stacji,
+            prognoza i oceny będą korzystać z niego.
+        </p>
+        <form method="post" action="{{ path('admin_forecast_delete', {id: issue.id}) }}"
+              onsubmit="return confirm('Na pewno usunąć wydanie {{ issue.station.code|e('js') }} z dnia {{ issue.issueDate|date('d.m.Y') }}?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_forecast_' ~ issue.id) }}">
+            <button type="submit" class="btn btn-danger">Usuń wydanie</button>
+        </form>
+    </div>
+{% endblock %}

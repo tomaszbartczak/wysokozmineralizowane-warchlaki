@@ -15,5 +15,13 @@
             <div class="stat">{{ active_station_count }} / {{ station_count }}</div>
             <a href="{{ path('admin_station_index') }}">Zarządzaj stacjami →</a>
         </div>
+        <div class="card">
+            <div class="muted">Wydania prognoz</div>
+            <div class="stat">{{ forecast_summary.count|number_format(0, ',', ' ') }}</div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap">
+                <a href="{{ path('admin_forecast_index') }}">Zarządzaj prognozami →</a>
+                <a href="{{ path('admin_forecast_import') }}">Importuj z pliku →</a>
+            </div>
+        </div>
     </div>
 {% endblock %}

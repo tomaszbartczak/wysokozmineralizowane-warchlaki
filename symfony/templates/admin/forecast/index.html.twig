@@ -1,0 +1,148 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Prognozy{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>Prognozy</h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <a class="btn" href="{{ path('admin_forecast_import') }}">Importuj z pliku</a>
+            <a class="btn btn-primary" href="{{ path('admin_forecast_new', filters.station ? {station: filters.station} : {}) }}">+ Dodaj wydanie</a>
+        </div>
+    </div>
+
+    <p class="muted">
+        Wydanie = prognoza jednej stacji z danego dnia: {{ slots_per_issue }} przedziałów 3h (dzień wydania + 5 kolejnych dni).
+        Starsze wydania to dane historyczne — na wczorajszym opiera się ocenianie prognoz.
+        {% if summary.count %}
+            W bazie: <strong>{{ summary.count|number_format(0, ',', ' ') }}</strong> wydań
+            ({{ summary.first|date('d.m.Y') }} – {{ summary.last|date('d.m.Y') }}).
+        {% endif %}
+    </p>
+
+    <form method="get" action="{{ path('admin_forecast_index') }}" class="card filters" role="search">
+        <label>Stacja
+            <select name="station">
+                <option value="">wszystkie</option>
+                {% for s in stations %}
+                    <option value="{{ s.id }}" {{ filters.station == s.id ? 'selected' }}>{{ s.code }} — {{ s.name }}{{ s.active ? '' : ' (nieaktywna)' }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Od dnia
+            <input type="date" name="from" value="{{ filters.from }}">
+        </label>
+        <label>Do dnia
+            <input type="date" name="to" value="{{ filters.to }}">
+        </label>
+        <label>Źródło
+            <select name="source">
+                <option value="">wszystkie</option>
+                {% for src in sources %}
+                    <option value="{{ src.value }}" {{ filters.source == src.value ? 'selected' }}>{{ src.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="btn">Filtruj</button>
+        {% if filters.station or filters.from or filters.to or filters.source %}
+            <a class="btn" href="{{ path('admin_forecast_index') }}">Wyczyść</a>
+        {% endif %}
+    </form>
+
+    <p class="muted">Znaleziono: {{ total|number_format(0, ',', ' ') }}</p>
+
+    {% if rows is empty %}
+        <div class="card muted">
+            Brak wydań spełniających kryteria.
+            {% if summary.count == 0 %}
+                Uruchom <code>php bin/console app:forecast:generate</code>, zaimportuj plik albo dodaj wydanie ręcznie.
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Dzień wydania</th>
+                    <th>Stacja</th>
+                    <th>Meteorolog</th>
+                    <th>Przedziały</th>
+                    <th>Źródło</th>
+                    <th>Utworzono</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    {% set issue = row.issue %}
+                    {% set day = issue.issueDate|date('Y-m-d') %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('admin_forecast_edit', {id: issue.id}) }}"><strong>{{ issue.issueDate|date('d.m.Y') }}</strong></a>
+                            {% if day == today %}
+                                <span class="badge badge-success">dziś</span>
+                            {% elseif day == yesterday %}
+                                <span class="badge badge-info">wczoraj — oceny</span>
+                            {% elseif day > today %}
+                                <span class="badge badge-info">przyszłe</span>
+                            {% else %}
+                                <span class="badge badge-muted">historyczne</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ issue.station.code }} <span class="muted">{{ issue.station.name }}</span></td>
+                        <td>{{ issue.station.meteorologistName }}</td>
+                        <td>
+                            {% if row.entryCount < slots_per_issue %}
+                                <span class="badge badge-warning" title="Niepełne wydanie">{{ row.entryCount }} / {{ slots_per_issue }}</span>
+                            {% else %}
+                                {{ row.entryCount }}
+                            {% endif %}
+                        </td>
+                        <td><span class="badge {{ issue.source.value == 'generator' ? 'badge-muted' : 'badge-info' }}">{{ issue.source.label }}</span></td>
+                        <td class="muted">{{ issue.issuedAt|date('d.m.Y H:i') }}</td>
+                        <td class="actions">
+                            <a class="btn btn-sm" href="{{ path('admin_forecast_edit', {id: issue.id}) }}">Podgląd / edycja</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+            <nav class="pagination" aria-label="Strony">
+                {% if page > 1 %}
+                    <a class="btn btn-sm" href="{{ path('admin_forecast_index', filters|merge({page: page - 1})|filter(v => v is not null and v != '')) }}">← Poprzednia</a>
+                {% endif %}
+                <span class="muted">Strona {{ page }} z {{ pages }}</span>
+                {% if page < pages %}
+                    <a class="btn btn-sm" href="{{ path('admin_forecast_index', filters|merge({page: page + 1})|filter(v => v is not null and v != '')) }}">Następna →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+
+    <div class="card" style="margin-top:1.5rem">
+        <h2 style="margin-top:0;font-size:1.1rem">Porządkowanie danych historycznych</h2>
+        <p class="muted">
+            Usuwa wydania (wraz z przedziałami 3h) z dniem wydania wcześniejszym niż podana data.
+            Oceny i ranking stacji nie zmienią się — mają zamrożone wagi. Wydania z wczoraj i dziś są zawsze chronione.
+        </p>
+        <form method="post" action="{{ path('admin_forecast_cleanup') }}" class="filters"
+              onsubmit="return confirm('Na pewno usunąć wydania sprzed ' + this.before.value + '? Tej operacji nie można cofnąć.');">
+            <input type="hidden" name="_token" value="{{ csrf_token('forecast_cleanup') }}">
+            <label>Usuń wydania sprzed dnia
+                <input type="date" name="before" max="{{ cleanup_max }}" required>
+            </label>
+            <label>Stacja
+                <select name="station">
+                    <option value="">wszystkie</option>
+                    {% for s in stations %}
+                        <option value="{{ s.id }}">{{ s.code }} — {{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-danger">Usuń stare wydania</button>
+        </form>
+    </div>
+{% endblock %}
