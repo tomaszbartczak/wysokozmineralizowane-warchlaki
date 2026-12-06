@@ -1,0 +1,36 @@
+{# Wygląd pól formularzy panelu admina (używany globalnie — patrz config/packages/twig.yaml). #}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    {%- set widget_attr = {} -%}
+    {%- if help is not empty -%}
+        {%- set widget_attr = {attr: {'aria-describedby': id ~ '_help'}} -%}
+    {%- endif -%}
+    <div class="form-row{{ checked is defined ? ' checkbox' }}">
+        {%- if checked is defined -%}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_label(form) -}}
+        {%- else -%}
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+        {%- endif -%}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block form_errors %}
+    {%- if errors|length > 0 -%}
+        <ul class="form-errors">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_help %}
+    {%- if help is not empty -%}
+        <div id="{{ id }}_help" class="help">{{ help }}</div>
+    {%- endif -%}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ station ? 'Edycja: ' ~ station.name : 'Nowa stacja' }}{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>{{ station ? 'Edycja stacji: ' ~ station.name : 'Nowa stacja meteo' }}</h1>
+        <a class="btn" href="{{ path('admin_station_index') }}">← Lista stacji</a>
+    </div>
+
+    <div class="card">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-grid">
+                {{ form_row(form.code) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.meteorologistName) }}
+                {{ form_row(form.latitude) }}
+                {{ form_row(form.longitude) }}
+            </div>
+            <div style="margin-top:1rem">{{ form_row(form.isActive) }}</div>
+            {{ form_rest(form) }}
+            <p class="muted">
+                Dodanie aktywnej stacji, zmiana położenia aktywnej stacji albo zmiana statusu przelicza wagi wszystkich miejscowości
+                (kilka sekund). Zmiana samej nazwy lub meteorologa niczego nie przelicza.
+            </p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ station ? 'Zapisz zmiany' : 'Dodaj stację' }}</button>
+                <a class="btn" href="{{ path('admin_station_index') }}">Anuluj</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+    {% if station %}
+        <p class="muted">Utworzona: {{ station.createdAt|date('d.m.Y H:i') }}</p>
+    {% endif %}
+{% endblock %}

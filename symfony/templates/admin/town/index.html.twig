@@ -1,0 +1,86 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Miejscowości{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>Miejscowości</h1>
+        <a class="btn btn-primary" href="{{ path('admin_town_new') }}">+ Dodaj miejscowość</a>
+    </div>
+
+    <form method="get" action="{{ path('admin_town_index') }}" class="card filters" role="search">
+        <label>Nazwa lub kod SIMC
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="np. Łódź, lodz, 0958654">
+        </label>
+        <label>Województwo
+            <select name="voivodeship">
+                <option value="">wszystkie</option>
+                {% for v in voivodeships %}
+                    <option value="{{ v }}" {{ filters.voivodeship == v ? 'selected' }}>{{ v }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Rodzaj
+            <select name="type">
+                <option value="">wszystkie</option>
+                <option value="city" {{ filters.type == 'city' ? 'selected' }}>miasta</option>
+                <option value="village" {{ filters.type == 'village' ? 'selected' }}>wsie</option>
+            </select>
+        </label>
+        <button type="submit" class="btn">Filtruj</button>
+        {% if filters.q or filters.voivodeship or filters.type %}
+            <a class="btn" href="{{ path('admin_town_index') }}">Wyczyść</a>
+        {% endif %}
+    </form>
+
+    <p class="muted">Znaleziono: {{ total|number_format(0, ',', ' ') }}</p>
+
+    {% if towns is empty %}
+        <div class="card muted">Brak miejscowości spełniających kryteria.</div>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nazwa</th>
+                    <th>Rodzaj</th>
+                    <th>Województwo</th>
+                    <th>Powiat</th>
+                    <th>SIMC</th>
+                    <th>Współrzędne</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for town in towns %}
+                    <tr>
+                        <td><a href="{{ path('admin_town_edit', {id: town.id}) }}">{{ town.name }}</a></td>
+                        <td>
+                            {% if town.type.value == 'city' %}<span class="badge badge-info">miasto</span>{% else %}<span class="badge">wieś</span>{% endif %}
+                        </td>
+                        <td>{{ town.voivodeship }}</td>
+                        <td>{{ town.county ?? '—' }}</td>
+                        <td class="muted">{{ town.terytSimc ?? '—' }}</td>
+                        <td class="muted">{{ town.latitude|number_format(4, '.') }}, {{ town.longitude|number_format(4, '.') }}</td>
+                        <td class="actions">
+                            <a class="btn btn-sm" href="{{ path('admin_town_edit', {id: town.id}) }}">Edytuj</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+            <nav class="pagination" aria-label="Strony">
+                {% if page > 1 %}
+                    <a class="btn btn-sm" href="{{ path('admin_town_index', filters|merge({page: page - 1})|filter(v => v is not null and v != '')) }}">← Poprzednia</a>
+                {% endif %}
+                <span class="muted">Strona {{ page }} z {{ pages }}</span>
+                {% if page < pages %}
+                    <a class="btn btn-sm" href="{{ path('admin_town_index', filters|merge({page: page + 1})|filter(v => v is not null and v != '')) }}">Następna →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

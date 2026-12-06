@@ -36,4 +36,23 @@ class ForecastIssueRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * Podsumowanie wydań dla listy stacji w panelu admina: liczba wydań i data ostatniego.
+     *
+     * @return array<int, array{count: int, last: ?string}> id stacji => dane
+     */
+    public function statsByStation(): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT station_id, COUNT(*) AS cnt, MAX(issue_date) AS last FROM forecast_issue GROUP BY station_id'
+        );
+
+        $stats = [];
+        foreach ($rows as $row) {
+            $stats[(int) $row['station_id']] = ['count' => (int) $row['cnt'], 'last' => $row['last']];
+        }
+
+        return $stats;
+    }
 }

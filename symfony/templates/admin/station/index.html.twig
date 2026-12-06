@@ -1,0 +1,70 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Stacje meteo{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>Stacje meteo</h1>
+        <a class="btn btn-primary" href="{{ path('admin_station_new') }}">+ Dodaj stację</a>
+    </div>
+
+    <p class="muted">
+        Stacji nie usuwamy — nieaktywna stacja nie bierze udziału w nowych prognozach, ale zostaje w historii i rankingu.
+        Po każdej zmianie siatki stacji wagi miejscowości przeliczają się automatycznie (może to potrwać kilka sekund).
+    </p>
+
+    {% if stations is empty %}
+        <div class="card muted">Brak stacji. Dodaj stację albo uruchom <code>php bin/console app:stations:seed</code>.</div>
+    {% else %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kod</th>
+                    <th>Nazwa</th>
+                    <th>Meteorolog</th>
+                    <th>Współrzędne</th>
+                    <th>Wydania prognoz</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for station in stations %}
+                    {% set stats = issue_stats[station.id] ?? null %}
+                    <tr>
+                        <td><strong>{{ station.code }}</strong></td>
+                        <td><a href="{{ path('admin_station_edit', {id: station.id}) }}">{{ station.name }}</a></td>
+                        <td>{{ station.meteorologistName }}</td>
+                        <td class="muted">{{ station.latitude|number_format(4, '.') }}, {{ station.longitude|number_format(4, '.') }}</td>
+                        <td>
+                            {% if stats %}
+                                {{ stats.count }} <span class="muted">(ostatnie: {{ stats.last|date('d.m.Y') }})</span>
+                            {% else %}
+                                <span class="muted">brak</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if station.active %}
+                                <span class="badge badge-success">aktywna</span>
+                            {% else %}
+                                <span class="badge badge-muted">nieaktywna</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions">
+                            <a class="btn btn-sm" href="{{ path('admin_station_edit', {id: station.id}) }}">Edytuj</a>
+                            <form method="post" action="{{ path('admin_station_toggle', {id: station.id}) }}"
+                                  onsubmit="return confirm('{{ station.active ? 'Dezaktywować' : 'Aktywować' }} stację „{{ station.name|e('js') }}”? Wagi wszystkich miejscowości zostaną przeliczone.');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle_station_' ~ station.id) }}">
+                                <button type="submit" class="btn btn-sm {{ station.active ? 'btn-danger' }}">
+                                    {{ station.active ? 'Dezaktywuj' : 'Aktywuj' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
