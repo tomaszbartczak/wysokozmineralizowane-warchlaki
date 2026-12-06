@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Pogodynka – weather forecast for Poland",
+    "description": "3-hourly and 5-day weather forecast for every town in Poland, plus a ranking of meteorologists."
+  },
+  "nav": {
+    "forecast": "Forecast",
+    "ranking": "Station ranking",
+    "language": "Language"
+  },
+  "home": {
+    "heading": "Check the weather near you",
+    "intro": "Type a town name or use your location. We will show a 3-hourly forecast for today and the next 5 days.",
+    "comingSoon": "Search and forecast will be added in the next stage of the project."
+  },
+  "search": {
+    "label": "Town",
+    "placeholder": "e.g. Kraków, Łódź, Zakopane…",
+    "useLocation": "Use my location",
+    "noResults": "No town found for “{query}”.",
+    "locating": "Getting your location…",
+    "locationDenied": "Location access was denied. Please type a town name.",
+    "outsidePoland": "Your location is outside Poland. The forecast covers Poland only."
+  },
+  "forecast": {
+    "today": "Today, every 3 hours",
+    "nextDays": "Next 5 days",
+    "temperature": "Temperature",
+    "precipitation": "Precipitation",
+    "precipitationProbability": "Chance of precipitation",
+    "wind": "Wind",
+    "cloudCover": "Cloud cover",
+    "humidity": "Humidity",
+    "pressure": "Pressure",
+    "min": "min",
+    "max": "max",
+    "basedOn": "Forecast calculated from stations:"
+  },
+  "conditions": {
+    "clear": "Clear",
+    "partly_cloudy": "Partly cloudy",
+    "cloudy": "Cloudy",
+    "rain": "Rain",
+    "snow": "Snow",
+    "sleet": "Sleet",
+    "storm": "Thunderstorm",
+    "fog": "Fog"
+  },
+  "rating": {
+    "question": "Was yesterday's forecast accurate?",
+    "yes": "Yes, it was",
+    "no": "No, it wasn't",
+    "thanks": "Thank you for your rating!",
+    "alreadyVoted": "You have already rated yesterday's forecast for this town."
+  },
+  "ranking": {
+    "heading": "Weather station ranking",
+    "intro": "Ordered by user ratings: how often each station's forecast turned out right.",
+    "station": "Station",
+    "meteorologist": "Meteorologist",
+    "score": "Accuracy",
+    "votes": "Ratings"
+  },
+  "footer": {
+    "disclaimer": "Forecasts are simulated for a student project and must not be used to plan real trips."
+  }
+}

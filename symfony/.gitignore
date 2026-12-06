@@ -9,3 +9,9 @@
 /vendor/
 ###< symfony/framework-bundle ###
 .idea
+
+###> pogodynka ###
+# Surowe pliki źródłowe do importu (np. PRNG z geoportalu) — duże, nie commitujemy
+/data/source/
+/data/PRNG_*/
+###< pogodynka ###

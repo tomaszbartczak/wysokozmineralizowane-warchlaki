@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Pogodynka – prognoza pogody dla Polski",
+    "description": "Prognoza pogody co 3 godziny i na 5 dni dla każdej miejscowości w Polsce oraz ranking meteorologów."
+  },
+  "nav": {
+    "forecast": "Prognoza",
+    "ranking": "Ranking stacji",
+    "language": "Język"
+  },
+  "home": {
+    "heading": "Sprawdź pogodę w swojej okolicy",
+    "intro": "Wpisz nazwę miejscowości albo użyj swojej lokalizacji. Pokażemy prognozę co 3 godziny na dziś i na 5 kolejnych dni.",
+    "comingSoon": "Wyszukiwarka i prognoza pojawią się w kolejnym etapie projektu."
+  },
+  "search": {
+    "label": "Miejscowość",
+    "placeholder": "np. Kraków, Łódź, Zakopane…",
+    "useLocation": "Użyj mojej lokalizacji",
+    "noResults": "Nie znaleziono miejscowości „{query}”.",
+    "locating": "Ustalanie lokalizacji…",
+    "locationDenied": "Brak zgody na dostęp do lokalizacji. Wpisz miejscowość ręcznie.",
+    "outsidePoland": "Twoja lokalizacja jest poza Polską. Prognoza działa tylko dla Polski."
+  },
+  "forecast": {
+    "today": "Dziś co 3 godziny",
+    "nextDays": "Kolejne 5 dni",
+    "temperature": "Temperatura",
+    "precipitation": "Opady",
+    "precipitationProbability": "Szansa opadów",
+    "wind": "Wiatr",
+    "cloudCover": "Zachmurzenie",
+    "humidity": "Wilgotność",
+    "pressure": "Ciśnienie",
+    "min": "min.",
+    "max": "maks.",
+    "basedOn": "Prognoza wyliczona na podstawie stacji:"
+  },
+  "conditions": {
+    "clear": "Bezchmurnie",
+    "partly_cloudy": "Częściowe zachmurzenie",
+    "cloudy": "Pochmurno",
+    "rain": "Deszcz",
+    "snow": "Śnieg",
+    "sleet": "Deszcz ze śniegiem",
+    "storm": "Burza",
+    "fog": "Mgła"
+  },
+  "rating": {
+    "question": "Czy wczorajsza prognoza się sprawdziła?",
+    "yes": "Tak, sprawdziła się",
+    "no": "Nie, nie sprawdziła się",
+    "thanks": "Dziękujemy za ocenę!",
+    "alreadyVoted": "Oceniłeś już wczorajszą prognozę dla tej miejscowości."
+  },
+  "ranking": {
+    "heading": "Ranking meteostacji",
+    "intro": "Kolejność według ocen użytkowników: jak często prognoza stacji się sprawdzała.",
+    "station": "Stacja",
+    "meteorologist": "Meteorolog",
+    "score": "Trafność",
+    "votes": "Liczba ocen"
+  },
+  "footer": {
+    "disclaimer": "Prognozy są symulowane na potrzeby projektu studenckiego i nie służą do planowania prawdziwych podróży."
+  }
+}
