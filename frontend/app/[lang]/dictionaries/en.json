@@ -11,7 +11,7 @@
   "home": {
     "heading": "Check the weather near you",
     "intro": "Type a town name or use your location. We will show a 3-hourly forecast for today and the next 5 days.",
-    "comingSoon": "Search and forecast will be added in the next stage of the project."
+    "emptyState": "Type a town or use your location and the forecast will appear here."
   },
   "search": {
     "label": "Town",
@@ -20,7 +20,15 @@
     "noResults": "No town found for “{query}”.",
     "locating": "Getting your location…",
     "locationDenied": "Location access was denied. Please type a town name.",
-    "outsidePoland": "Your location is outside Poland. The forecast covers Poland only."
+    "outsidePoland": "Your location is outside Poland. The forecast covers Poland only.",
+    "button": "Search",
+    "searching": "Searching…",
+    "nearestTown": "Nearest town to your location: {name} ({distance} km).",
+    "geolocationUnsupported": "Your browser does not provide location. Please type a town name.",
+    "locationError": "Could not get your location. Try again or type a town name.",
+    "village": "village",
+    "city": "town",
+    "county": "county"
   },
   "forecast": {
     "today": "Today, every 3 hours",
@@ -34,7 +42,15 @@
     "pressure": "Pressure",
     "min": "min",
     "max": "max",
-    "basedOn": "Forecast calculated from stations:"
+    "basedOn": "Forecast calculated from stations:",
+    "now": "Now",
+    "loading": "Loading forecast…",
+    "noData": "No forecast for this town yet — the administrator needs to run the forecast generator.",
+    "methods": {
+      "station": "straight from the station",
+      "triangulation": "triangulated from the 3 nearest stations",
+      "idw": "distance-weighted average (outside the station grid)"
+    }
   },
   "conditions": {
     "clear": "Clear",
@@ -60,6 +76,11 @@
     "meteorologist": "Meteorologist",
     "score": "Accuracy",
     "votes": "Ratings"
+  },
+  "errors": {
+    "network": "Could not reach the server. Check that the API (Symfony on port 8000) is running.",
+    "town_not_found": "This town could not be found.",
+    "generic": "Something went wrong. Please try again."
   },
   "footer": {
     "disclaimer": "Forecasts are simulated for a student project and must not be used to plan real trips."

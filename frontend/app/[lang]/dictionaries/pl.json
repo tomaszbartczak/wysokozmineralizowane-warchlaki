@@ -11,7 +11,7 @@
   "home": {
     "heading": "Sprawdź pogodę w swojej okolicy",
     "intro": "Wpisz nazwę miejscowości albo użyj swojej lokalizacji. Pokażemy prognozę co 3 godziny na dziś i na 5 kolejnych dni.",
-    "comingSoon": "Wyszukiwarka i prognoza pojawią się w kolejnym etapie projektu."
+    "emptyState": "Wpisz miejscowość albo użyj lokalizacji, a pokażemy tutaj prognozę."
   },
   "search": {
     "label": "Miejscowość",
@@ -20,7 +20,15 @@
     "noResults": "Nie znaleziono miejscowości „{query}”.",
     "locating": "Ustalanie lokalizacji…",
     "locationDenied": "Brak zgody na dostęp do lokalizacji. Wpisz miejscowość ręcznie.",
-    "outsidePoland": "Twoja lokalizacja jest poza Polską. Prognoza działa tylko dla Polski."
+    "outsidePoland": "Twoja lokalizacja jest poza Polską. Prognoza działa tylko dla Polski.",
+    "button": "Wyszukaj",
+    "searching": "Szukam…",
+    "nearestTown": "Najbliższa miejscowość od Twojej lokalizacji: {name} ({distance} km).",
+    "geolocationUnsupported": "Twoja przeglądarka nie udostępnia lokalizacji. Wpisz miejscowość ręcznie.",
+    "locationError": "Nie udało się ustalić lokalizacji. Spróbuj ponownie albo wpisz miejscowość.",
+    "village": "wieś",
+    "city": "miasto",
+    "county": "pow."
   },
   "forecast": {
     "today": "Dziś co 3 godziny",
@@ -34,7 +42,15 @@
     "pressure": "Ciśnienie",
     "min": "min.",
     "max": "maks.",
-    "basedOn": "Prognoza wyliczona na podstawie stacji:"
+    "basedOn": "Prognoza wyliczona na podstawie stacji:",
+    "now": "Teraz",
+    "loading": "Wczytywanie prognozy…",
+    "noData": "Brak prognozy dla tej miejscowości — administrator musi uruchomić generator prognoz.",
+    "methods": {
+      "station": "prosto ze stacji",
+      "triangulation": "triangulacja z 3 najbliższych stacji",
+      "idw": "średnia ważona odległością (poza siatką stacji)"
+    }
   },
   "conditions": {
     "clear": "Bezchmurnie",
@@ -60,6 +76,11 @@
     "meteorologist": "Meteorolog",
     "score": "Trafność",
     "votes": "Liczba ocen"
+  },
+  "errors": {
+    "network": "Nie udało się połączyć z serwerem. Sprawdź, czy działa API (Symfony na porcie 8000).",
+    "town_not_found": "Nie znaleziono tej miejscowości.",
+    "generic": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "footer": {
     "disclaimer": "Prognozy są symulowane na potrzeby projektu studenckiego i nie służą do planowania prawdziwych podróży."
