@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Town;
 use App\Enum\TownType;
+use App\Interpolation\Geo;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -76,5 +77,38 @@ class TownRepository extends ServiceEntityRepository
             ->getResult();
 
         return ['items' => $items, 'total' => $total];
+    }
+
+    /**
+     * Najbliższa miejscowość w promieniu $maxKm (np. dla lokalizacji użytkownika, POG-2).
+     * Najpierw zawężamy kandydatów prostokątem w bazie, potem liczymy dokładne odległości.
+     *
+     * @return array{town: Town, distanceKm: float}|null
+     */
+    public function findNearest(float $latitude, float $longitude, float $maxKm): ?array
+    {
+        $dLat = $maxKm / 111.0;
+        $dLon = $maxKm / (111.0 * max(0.1, cos(deg2rad($latitude))));
+
+        /** @var list<Town> $candidates */
+        $candidates = $this->createQueryBuilder('t')
+            ->where('t.latitude BETWEEN :latMin AND :latMax')
+            ->andWhere('t.longitude BETWEEN :lonMin AND :lonMax')
+            ->setParameter('latMin', $latitude - $dLat)
+            ->setParameter('latMax', $latitude + $dLat)
+            ->setParameter('lonMin', $longitude - $dLon)
+            ->setParameter('lonMax', $longitude + $dLon)
+            ->getQuery()
+            ->getResult();
+
+        $best = null;
+        foreach ($candidates as $town) {
+            $distance = Geo::distanceKm($latitude, $longitude, $town->getLatitude(), $town->getLongitude());
+            if ($distance <= $maxKm && ($best === null || $distance < $best['distanceKm'])) {
+                $best = ['town' => $town, 'distanceKm' => $distance];
+            }
+        }
+
+        return $best;
     }
 }
