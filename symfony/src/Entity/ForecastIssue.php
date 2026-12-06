@@ -77,6 +77,30 @@ class ForecastIssue
         return $this->source;
     }
 
+    /**
+     * Wydanie zmienione ręcznie w panelu admina (SCRUM-29) — od teraz chronione przed nadpisaniem przez generator.
+     * Data utworzenia (issuedAt) zostaje bez zmian.
+     */
+    public function markEditedByAdmin(): static
+    {
+        $this->source = ForecastSource::Admin;
+
+        return $this;
+    }
+
+    /** Wpis dla podanego początku przedziału 3h (porównanie po czasie ściennym). */
+    public function findEntry(\DateTimeInterface $validFrom): ?ForecastEntry
+    {
+        $key = $validFrom->format('Y-m-d H:i');
+        foreach ($this->entries as $entry) {
+            if ($entry->getValidFrom()->format('Y-m-d H:i') === $key) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
     /** @return Collection<int, ForecastEntry> */
     public function getEntries(): Collection
     {
