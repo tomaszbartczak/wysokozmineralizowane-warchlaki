@@ -1,0 +1,6 @@
+# Ochrona CSRF (SRS: bezpieczeństwo). Klasyczne tokeny zapisywane w sesji —
+# działają bez JavaScriptu we wszystkich formularzach panelu admina (logowanie, edycja, usuwanie, wylogowanie).
+framework:
+    form:
+        csrf_protection: true
+    csrf_protection: true

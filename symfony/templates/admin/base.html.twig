@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Panel administratora{% endblock %} – Pogodynka</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --bg: #f4f4f5; --card: #fff; --text: #18181b; --muted: #71717a; --border: #e4e4e7;
+            --primary: #2563eb; --primary-hover: #1d4ed8; --danger: #dc2626; --success: #16a34a; --warning: #d97706;
+        }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+        a { color: var(--primary); }
+        h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; flex-shrink: 0; background: #18181b; color: #fafafa; display: flex; flex-direction: column; padding: 1rem 0; }
+        .sidebar .brand { font-weight: 700; font-size: 1.15rem; padding: 0 1.25rem 1rem; color: #fff; text-decoration: none; }
+        .sidebar .brand small { display: block; font-weight: 400; font-size: .75rem; color: #a1a1aa; }
+        .sidebar nav { display: flex; flex-direction: column; flex: 1; }
+        .sidebar nav a { color: #d4d4d8; text-decoration: none; padding: .6rem 1.25rem; border-left: 3px solid transparent; }
+        .sidebar nav a:hover { background: #27272a; color: #fff; }
+        .sidebar nav a.active { border-left-color: var(--primary); background: #27272a; color: #fff; }
+        .sidebar nav a.disabled { color: #52525b; pointer-events: none; }
+        .sidebar .logout { margin-top: auto; border-top: 1px solid #3f3f46; padding-top: .5rem; }
+        .sidebar .user { padding: .25rem 1.25rem; font-size: .8rem; color: #a1a1aa; }
+        .content { flex: 1; padding: 1.5rem 2rem; min-width: 0; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .toolbar h1 { margin: 0; }
+        .btn { display: inline-block; border: 1px solid var(--border); background: #fff; color: var(--text); padding: .45rem .9rem; border-radius: 8px; font-size: .9rem; cursor: pointer; text-decoration: none; line-height: 1.3; }
+        .btn:hover { background: #f4f4f5; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { color: var(--danger); border-color: #fecaca; }
+        .btn-danger:hover { background: #fef2f2; }
+        .btn-sm { padding: .25rem .6rem; font-size: .8rem; }
+        table { width: 100%; border-collapse: collapse; background: var(--card); }
+        th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; }
+        td.actions { white-space: nowrap; text-align: right; }
+        td.actions form { display: inline; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+        .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; background: #e4e4e7; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-muted { background: #f4f4f5; color: var(--muted); }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .flash { padding: .75rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid; }
+        .flash-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+        .flash-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .flash-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+        .filters label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); gap: .2rem; }
+        input[type=text], input[type=search], input[type=password], input[type=number], select {
+            font: inherit; padding: .45rem .6rem; border: 1px solid #d4d4d8; border-radius: 8px; background: #fff; min-width: 0;
+        }
+        input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .form-row { display: flex; flex-direction: column; gap: .3rem; }
+        .form-row label { font-weight: 500; font-size: .9rem; }
+        .form-row .help { font-size: .8rem; color: var(--muted); }
+        .form-row.checkbox { flex-direction: row; align-items: center; gap: .5rem; }
+        .form-errors { color: var(--danger); font-size: .85rem; margin: 0; padding-left: 1rem; }
+        .form-actions { display: flex; gap: .5rem; margin-top: 1.25rem; }
+        .muted { color: var(--muted); }
+        .pagination { display: flex; gap: .5rem; align-items: center; margin-top: 1rem; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+        .stat { font-size: 2rem; font-weight: 700; }
+        @media (max-width: 760px) {
+            .layout { flex-direction: column; }
+            .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: .5rem; }
+            .sidebar .brand { padding: .25rem .75rem; }
+            .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+            .sidebar nav a { border-left: 0; padding: .4rem .6rem; }
+            .sidebar .logout, .sidebar .user { margin-top: 0; border: 0; padding-top: 0; }
+            .content { padding: 1rem; }
+        }
+        {% block stylesheets %}{% endblock %}
+    </style>
+</head>
+<body>
+{% block body %}
+    {% set route = app.request.attributes.get('_route') %}
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="{{ path('admin_dashboard') }}">Pogodynka<small>Panel administratora</small></a>
+            <nav>
+                <a href="{{ path('admin_dashboard') }}" class="{{ route == 'admin_dashboard' ? 'active' }}">Pulpit</a>
+                <a href="{{ path('admin_town_index') }}" class="{{ route starts with 'admin_town' ? 'active' }}">Miejscowości</a>
+                <a href="{{ path('admin_station_index') }}" class="{{ route starts with 'admin_station' ? 'active' }}">Stacje meteo</a>
+                <a href="#" class="disabled" title="SCRUM-29 — w przygotowaniu">Prognozy</a>
+                <div class="logout">
+                    {% if app.user %}<div class="user">Zalogowano: {{ app.user.userIdentifier }}</div>{% endif %}
+                    <a href="{{ logout_path('admin') }}">Wyloguj</a>
+                </div>
+            </nav>
+        </aside>
+        <main class="content">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Logowanie{% endblock %}
+
+{% block stylesheets %}
+    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .login-card { width: 100%; max-width: 380px; }
+    .login-card h1 { text-align: center; margin-bottom: .25rem; }
+    .login-card .subtitle { text-align: center; color: var(--muted); margin: 0 0 1.25rem; }
+    .login-card .form-row { margin-bottom: .9rem; }
+    .login-card .btn-primary { width: 100%; padding: .6rem; font-size: 1rem; }
+{% endblock %}
+
+{% block body %}
+    <div class="login-page">
+        <div class="card login-card">
+            <h1>Pogodynka</h1>
+            <p class="subtitle">Logowanie do panelu administratora</p>
+
+            {% if error %}
+                {# Komunikaty po polsku bez komponentu tłumaczeń. Celowo nie zdradzamy, czy istnieje taki login. #}
+                {% if error.messageKey starts with 'Too many failed login attempts' %}
+                    {% set message = 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za minutę.' %}
+                {% elseif error.messageKey == 'Invalid CSRF token.' %}
+                    {% set message = 'Formularz wygasł. Odśwież stronę i zaloguj się ponownie.' %}
+                {% else %}
+                    {% set message = 'Nieprawidłowy login lub hasło.' %}
+                {% endif %}
+                <div class="flash flash-error" role="alert">{{ message }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ path('admin_login') }}">
+                <div class="form-row">
+                    <label for="username">Login</label>
+                    <input type="text" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-row">
+                    <label for="password">Hasło</label>
+                    <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button type="submit" class="btn btn-primary">Zaloguj</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ town ? 'Edycja: ' ~ town.name : 'Nowa miejscowość' }}{% endblock %}
+
+{% block content %}
+    <div class="toolbar">
+        <h1>{{ town ? 'Edycja miejscowości: ' ~ town.name : 'Nowa miejscowość' }}</h1>
+        <a class="btn" href="{{ path('admin_town_index') }}">← Lista miejscowości</a>
+    </div>
+
+    <div class="card">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-grid">
+                {{ form_row(form.name) }}
+                {{ form_row(form.type) }}
+                {{ form_row(form.voivodeship) }}
+                {{ form_row(form.county) }}
+                {{ form_row(form.latitude) }}
+                {{ form_row(form.longitude) }}
+                {{ form_row(form.terytSimc) }}
+                {{ form_row(form.population) }}
+            </div>
+            {{ form_rest(form) }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ town ? 'Zapisz zmiany' : 'Dodaj miejscowość' }}</button>
+                <a class="btn" href="{{ path('admin_town_index') }}">Anuluj</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+
+    {% if town %}
+        <div class="card">
+            <h2 style="margin-top:0;font-size:1.1rem">Stacje, z których liczona jest prognoza</h2>
+            {% if weights is empty %}
+                <p class="muted">Brak wyliczonych wag — uruchom <code>php bin/console app:weights:compute</code>.</p>
+            {% else %}
+                <p class="muted">Metoda: <strong>{{ {station: 'stacja w miejscowości', triangulation: 'triangulacja', idw: 'średnia ważona odległością (IDW)'}[(weights|first).method.value] }}</strong></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Stacja</th><th>Meteorolog</th><th>Waga</th></tr></thead>
+                        <tbody>
+                        {% for w in weights %}
+                            <tr>
+                                <td><a href="{{ path('admin_station_edit', {id: w.station.id}) }}">{{ w.station.name }}</a> <span class="muted">({{ w.station.code }})</span></td>
+                                <td>{{ w.station.meteorologistName }}</td>
+                                <td>{{ (w.weight * 100)|number_format(1, ',') }}%</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;font-size:1.1rem">Usuwanie</h2>
+            <p class="muted">Miejscowości z ocenami prognoz nie można usunąć (oceny liczą się do rankingu stacji).</p>
+            <form method="post" action="{{ path('admin_town_delete', {id: town.id}) }}"
+                  onsubmit="return confirm('Na pewno usunąć miejscowość „{{ town.name|e('js') }}”?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_town_' ~ town.id) }}">
+                <button type="submit" class="btn btn-danger">Usuń miejscowość</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}
