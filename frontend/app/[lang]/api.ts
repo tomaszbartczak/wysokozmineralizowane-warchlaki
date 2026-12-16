@@ -51,11 +51,49 @@ export type Forecast = {
   days: ForecastDay[];
 };
 
+export type VoteSummary = {
+  positive: number;
+  negative: number;
+  total: number;
+};
+
+export type VoteStatus = {
+  townId: number;
+  ratedDate: string;
+  voted: boolean;
+  userVote: boolean | null;
+  ipLimitReached: boolean;
+  summary: VoteSummary;
+  yesterdayForecast: ForecastDay | null;
+};
+
+export type RankingPeriod = "all" | "30d" | "7d";
+
+export type RankingStation = {
+  position: number;
+  code: string;
+  name: string;
+  meteorologist: string;
+  isActive: boolean;
+  votes: number;
+  positiveVotes: number;
+  negativeVotes: number;
+  positiveShare: number;
+  totalShare: number;
+  accuracy: number | null;
+};
+
 export type ApiErrorCode =
   | "invalid_coordinates"
   | "outside_poland"
   | "town_not_found"
   | "no_forecast"
+  | "invalid_vote"
+  | "invalid_rated_date"
+  | "already_voted"
+  | "ip_limit_reached"
+  | "no_stations"
+  | "invalid_period"
   | "network";
 
 export class ApiError extends Error {
@@ -64,10 +102,17 @@ export class ApiError extends Error {
   }
 }
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, { signal, headers: { Accept: "application/json" } });
+    response = await fetch(url, {
+      ...init,
+      credentials: "same-origin",
+      headers: {
+        Accept: "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError("network");
@@ -82,9 +127,22 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 export const searchTowns = (query: string, signal?: AbortSignal) =>
-  getJson<Town[]>(`/api/towns?q=${encodeURIComponent(query)}`, signal);
+  requestJson<Town[]>(`/api/towns?q=${encodeURIComponent(query)}`, { signal });
 
 export const locateTown = (latitude: number, longitude: number) =>
-  getJson<{ town: Town; distanceKm: number }>(`/api/locate?lat=${latitude}&lon=${longitude}`);
+  requestJson<{ town: Town; distanceKm: number }>(`/api/locate?lat=${latitude}&lon=${longitude}`);
 
-export const getForecast = (townId: number) => getJson<Forecast>(`/api/forecast/${townId}`);
+export const getForecast = (townId: number) => requestJson<Forecast>(`/api/forecast/${townId}`);
+
+export const getVoteStatus = (townId: number) =>
+  requestJson<VoteStatus>(`/api/votes/${townId}/status`);
+
+export const submitVote = (townId: number, isPositive: boolean) =>
+  requestJson<VoteStatus>("/api/votes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ townId, isPositive }),
+  });
+
+export const getRanking = (period: RankingPeriod = "all", signal?: AbortSignal) =>
+  requestJson<RankingStation[]>(`/api/ranking?period=${encodeURIComponent(period)}`, { signal });

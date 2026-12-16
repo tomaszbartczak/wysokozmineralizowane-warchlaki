@@ -61,18 +61,42 @@
   },
   "rating": {
     "question": "Was yesterday's forecast accurate?",
+    "forDate": "Forecast for {date}",
+    "yesterdayPredicted": "Yesterday's forecast:",
     "yes": "Yes, it was",
     "no": "No, it wasn't",
+    "submitting": "Saving your rating…",
     "thanks": "Thank you for your rating!",
-    "alreadyVoted": "You have already rated yesterday's forecast for this town."
+    "alreadyVoted": "You have already rated yesterday's forecast for this town.",
+    "ipLimitReached": "Daily rating limit reached from this IP address for this town.",
+    "noStations": "No active weather stations — cannot save your rating right now.",
+    "summary": "Yesterday's ratings: {positive} yes, {negative} no ({accuracy}% accurate).",
+    "seeRanking": "View station ranking"
   },
   "ranking": {
     "heading": "Weather station ranking",
     "intro": "Ordered by user ratings: how often each station's forecast turned out right.",
+    "rank": "#",
     "station": "Station",
     "meteorologist": "Meteorologist",
     "score": "Accuracy",
-    "votes": "Ratings"
+    "votes": "Ratings",
+    "periods": {
+      "all": "All time",
+      "30d": "Last 30 days",
+      "7d": "Last 7 days"
+    },
+    "loading": "Loading ranking…",
+    "retry": "Try again",
+    "emptyStations": "No weather stations configured yet.",
+    "noVotesYet": "No ratings have been submitted in this period yet.",
+    "rateFirst": "Check a forecast and submit the first rating",
+    "unrated": "No ratings",
+    "inactive": "inactive",
+    "totalVotes": "Total ratings: {count}",
+    "ratedStations": "Rated stations: {rated} of {total}",
+    "votesBreakdown": "{positive} yes · {negative} no",
+    "methodology": "Ratings for towns between stations are split among the 3 nearest stations according to their distance-weighted shares."
   },
   "errors": {
     "network": "Could not reach the server. Check that the API (Symfony on port 8000) is running.",
