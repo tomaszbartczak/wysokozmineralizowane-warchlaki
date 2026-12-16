@@ -1,8 +1,9 @@
 "use client";
 
 import type { Locale } from "@/i18n-config";
-import type { Forecast, ForecastSlot, WeatherCondition } from "./api";
+import type { Forecast, ForecastSlot, VoteStatus, WeatherCondition } from "./api";
 import type { Dictionary } from "./dictionaries";
+import { RatingModule } from "./RatingModule";
 
 // Ikony stanów pogody (emoji działają bez dodatkowych bibliotek; można je później podmienić na SVG).
 const ICONS: Record<WeatherCondition, string> = {
@@ -29,13 +30,14 @@ const currentSlot = (slots: ForecastSlot[], nowHour: number) =>
 
 type Props = {
   forecast: Forecast;
+  voteStatus: VoteStatus | null;
   dict: Dictionary;
   lang: Locale;
   /** Bieżąca godzina w Polsce (0–23), ustalona w chwili pobrania prognozy. */
   nowHour: number;
 };
 
-export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
+export function ForecastView({ forecast, voteStatus, dict, lang, nowHour }: Props) {
   const now = currentSlot(forecast.today, nowHour);
   const { town } = forecast;
   const t = dict.forecast;
@@ -139,6 +141,14 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
           ))}
         </ul>
       </div>
+
+      <RatingModule
+        key={town.id}
+        townId={town.id}
+        initialStatus={voteStatus}
+        dict={dict}
+        lang={lang}
+      />
 
       {/* Z których stacji wyliczono prognozę */}
       <p className="text-xs text-zinc-500">

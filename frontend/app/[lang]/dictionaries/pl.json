@@ -61,18 +61,42 @@
   },
   "rating": {
     "question": "Czy wczorajsza prognoza się sprawdziła?",
+    "forDate": "Prognoza na {date}",
+    "yesterdayPredicted": "Wczoraj prognozowano:",
     "yes": "Tak, sprawdziła się",
     "no": "Nie, nie sprawdziła się",
+    "submitting": "Zapisywanie oceny…",
     "thanks": "Dziękujemy za ocenę!",
-    "alreadyVoted": "Oceniłeś już wczorajszą prognozę dla tej miejscowości."
+    "alreadyVoted": "Oceniłeś już wczorajszą prognozę dla tej miejscowości.",
+    "ipLimitReached": "Osiągnięto dzienny limit ocen z tego adresu IP dla tej miejscowości.",
+    "noStations": "Brak aktywnych stacji meteo — nie można teraz zapisać oceny.",
+    "summary": "Oceny wczorajszej prognozy: {positive} na tak, {negative} na nie ({accuracy}% trafności).",
+    "seeRanking": "Zobacz ranking stacji"
   },
   "ranking": {
     "heading": "Ranking meteostacji",
     "intro": "Kolejność według ocen użytkowników: jak często prognoza stacji się sprawdzała.",
+    "rank": "#",
     "station": "Stacja",
     "meteorologist": "Meteorolog",
     "score": "Trafność",
-    "votes": "Liczba ocen"
+    "votes": "Liczba ocen",
+    "periods": {
+      "all": "Cały okres",
+      "30d": "Ostatnie 30 dni",
+      "7d": "Ostatnie 7 dni"
+    },
+    "loading": "Wczytywanie rankingu…",
+    "retry": "Spróbuj ponownie",
+    "emptyStations": "Brak stacji meteo w systemie.",
+    "noVotesYet": "Nie oddano jeszcze żadnych ocen w wybranym okresie.",
+    "rateFirst": "Sprawdź prognozę i oceń pierwszą stację",
+    "unrated": "Brak ocen",
+    "inactive": "nieaktywna",
+    "totalVotes": "Oddanych ocen: {count}",
+    "ratedStations": "Ocenionych stacji: {rated} z {total}",
+    "votesBreakdown": "{positive} na tak · {negative} na nie",
+    "methodology": "Oceny dla miejscowości między stacjami dzielone są między 3 najbliższe stacje zgodnie z ich wagą w średniej ważonej odległością."
   },
   "errors": {
     "network": "Nie udało się połączyć z serwerem. Sprawdź, czy działa API (Symfony na porcie 8000).",

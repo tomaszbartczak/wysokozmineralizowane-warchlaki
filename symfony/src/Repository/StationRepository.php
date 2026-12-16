@@ -22,31 +22,55 @@ class StationRepository extends ServiceEntityRepository
      * Ranking stacji. Każda ocena jest podzielona między stacje według ich udziału w prognozie,
      * więc trafność = udziały z ocen pozytywnych / wszystkie udziały stacji.
      *
-     * @return list<array{position: int, code: string, name: string, meteorologist: string, votes: int, positiveShare: float, totalShare: float, accuracy: ?float}>
+     * @return list<array{position: int, code: string, name: string, meteorologist: string, isActive: bool, votes: int, positiveVotes: int, negativeVotes: int, positiveShare: float, totalShare: float, accuracy: ?float}>
      */
-    public function ranking(): array
+    public function ranking(?\DateTimeImmutable $since = null): array
     {
-        $rows = $this->createQueryBuilder('s')
-            ->select('s.code, s.name, s.meteorologistName AS meteorologist')
+        $qb = $this->createQueryBuilder('s')
+            ->select('s.code, s.name, s.meteorologistName AS meteorologist, s.isActive AS isActive')
             ->addSelect('COUNT(v.id) AS votes')
-            ->addSelect('SUM(CASE WHEN v.isPositive = true THEN sh.weight ELSE 0 END) AS positive')
-            ->addSelect('SUM(sh.weight) AS total')
+            ->addSelect('COALESCE(SUM(CASE WHEN v.id IS NOT NULL AND v.isPositive = true THEN 1 ELSE 0 END), 0) AS positiveVotes')
+            ->addSelect('COALESCE(SUM(CASE WHEN v.id IS NOT NULL AND v.isPositive = false THEN 1 ELSE 0 END), 0) AS negativeVotes')
+            ->addSelect('COALESCE(SUM(CASE WHEN v.id IS NOT NULL AND v.isPositive = true THEN sh.weight ELSE 0 END), 0) AS positive')
+            ->addSelect('COALESCE(SUM(CASE WHEN v.id IS NOT NULL THEN sh.weight ELSE 0 END), 0) AS total')
             // udziały poniżej 0,5% pomijamy (w prognozie też pokazują się jako 0%)
-            ->leftJoin(VoteStationShare::class, 'sh', Join::WITH, 'sh.station = s AND sh.weight >= 0.005')
-            ->leftJoin('sh.vote', 'v')
+            ->leftJoin(VoteStationShare::class, 'sh', Join::WITH, 'sh.station = s AND sh.weight >= 0.005');
+
+        if (null !== $since) {
+            $qb->leftJoin('sh.vote', 'v', Join::WITH, 'v.ratedDate >= :since')
+                ->setParameter('since', $since->setTime(0, 0), 'date_immutable');
+        } else {
+            $qb->leftJoin('sh.vote', 'v');
+        }
+
+        $rawRows = $qb
             ->groupBy('s.id')
             ->getQuery()
             ->getArrayResult();
 
-        $rows = array_map(static fn (array $row) => [
-            'code' => $row['code'],
-            'name' => $row['name'],
-            'meteorologist' => $row['meteorologist'],
-            'votes' => (int) $row['votes'],
-            'positiveShare' => round((float) $row['positive'], 2),
-            'totalShare' => round((float) $row['total'], 2),
-            'accuracy' => $row['total'] > 0 ? round(100 * $row['positive'] / $row['total'], 1) : null,
-        ], $rows);
+        $rows = [];
+        foreach ($rawRows as $row) {
+            $isActive = (bool) $row['isActive'];
+            $votes = (int) $row['votes'];
+            if (!$isActive && 0 === $votes) {
+                continue;
+            }
+
+            $positive = (float) $row['positive'];
+            $total = (float) $row['total'];
+            $rows[] = [
+                'code' => $row['code'],
+                'name' => $row['name'],
+                'meteorologist' => $row['meteorologist'],
+                'isActive' => $isActive,
+                'votes' => $votes,
+                'positiveVotes' => (int) $row['positiveVotes'],
+                'negativeVotes' => (int) $row['negativeVotes'],
+                'positiveShare' => round($positive, 2),
+                'totalShare' => round($total, 2),
+                'accuracy' => $total > 0 ? round(100 * $positive / $total, 1) : null,
+            ];
+        }
 
         // najpierw najwyższa trafność, przy remisie więcej ocen; stacje bez ocen na końcu
         usort($rows, static fn (array $a, array $b) => [$b['accuracy'] ?? -1, $b['totalShare'], $a['code']]

@@ -4,6 +4,7 @@ namespace App\Api;
 
 use App\Entity\Forecast;
 use App\Entity\Town;
+use App\Entity\Vote;
 use App\Enum\WeatherCondition;
 
 /**
@@ -98,6 +99,33 @@ final class ApiPresenter
             'precipitationProbability' => max(array_map(fn (Forecast $f) => $f->getPrecipitationProbability(), $slots)),
             'windSpeedMax' => max(array_map(fn (Forecast $f) => $f->getWindSpeed(), $slots)),
             'condition' => array_key_first($counts),
+        ];
+    }
+
+    /**
+     * @param array{positive: int, negative: int, total: int} $summary
+     * @param list<Forecast>                                 $yesterdaySlots
+     *
+     * @return array<string, mixed>
+     */
+    public static function voteStatus(
+        Town $town,
+        \DateTimeImmutable $ratedDate,
+        ?Vote $existingVote,
+        bool $ipLimitReached,
+        array $summary,
+        array $yesterdaySlots = [],
+    ): array {
+        $dateKey = $ratedDate->format('Y-m-d');
+
+        return [
+            'townId' => $town->getId(),
+            'ratedDate' => $dateKey,
+            'voted' => null !== $existingVote,
+            'userVote' => $existingVote?->isPositive(),
+            'ipLimitReached' => null === $existingVote && $ipLimitReached,
+            'summary' => $summary,
+            'yesterdayForecast' => [] !== $yesterdaySlots ? self::day($dateKey, $yesterdaySlots) : null,
         ];
     }
 

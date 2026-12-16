@@ -2,14 +2,14 @@
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { Locale } from "@/i18n-config";
-import { ApiError, getForecast, locateTown, searchTowns, type Forecast, type Town } from "./api";
+import { ApiError, getForecast, getVoteStatus, locateTown, searchTowns, type Forecast, type Town, type VoteStatus } from "./api";
 import type { Dictionary } from "./dictionaries";
 import { ForecastView } from "./ForecastView";
 
 type Status =
   | { kind: "idle" }
   | { kind: "loading" }
-  | { kind: "ready"; forecast: Forecast; nowHour: number }
+  | { kind: "ready"; forecast: Forecast; voteStatus: VoteStatus | null; nowHour: number }
   | { kind: "error"; message: string };
 
 const SUGGESTION_DELAY_MS = 200;
@@ -72,9 +72,11 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
     setHighlighted(-1);
     setStatus({ kind: "loading" });
 
-    getForecast(town.id)
-      .then((forecast) => {
-        if (requestId === forecastRequest.current) setStatus({ kind: "ready", forecast, nowHour: polishHour() });
+    Promise.all([getForecast(town.id), getVoteStatus(town.id).catch(() => null)])
+      .then(([forecast, voteStatus]) => {
+        if (requestId === forecastRequest.current) {
+          setStatus({ kind: "ready", forecast, voteStatus, nowHour: polishHour() });
+        }
       })
       .catch((error) => {
         if (requestId === forecastRequest.current) setStatus({ kind: "error", message: errorMessage(error) });
@@ -278,7 +280,14 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
         </p>
       )}
       {status.kind === "ready" && (
-        <ForecastView forecast={status.forecast} dict={dict} lang={lang} nowHour={status.nowHour} />
+        <ForecastView
+          key={status.forecast.town.id}
+          forecast={status.forecast}
+          voteStatus={status.voteStatus}
+          dict={dict}
+          lang={lang}
+          nowHour={status.nowHour}
+        />
       )}
     </div>
   );
