@@ -2,26 +2,32 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\ForecastIssueRepository;
-use App\Repository\StationRepository;
-use App\Repository\TownRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-/** Strona startowa panelu: krótkie podsumowanie danych. */
-#[IsGranted('ROLE_ADMIN')]
-class DashboardController extends AbstractController
+/** Panel administratora i meteorologa (EasyAdmin). Dostęp pilnuje firewall z security.yaml. */
+#[AdminDashboard(routePath: '/admin', routeName: 'admin_dashboard')]
+class DashboardController extends AbstractDashboardController
 {
-    #[Route('/admin', name: 'admin_dashboard', methods: ['GET'])]
-    public function index(TownRepository $towns, StationRepository $stations, ForecastIssueRepository $issues): Response
+    public function index(): Response
     {
-        return $this->render('admin/dashboard.html.twig', [
-            'town_count' => $towns->count([]),
-            'station_count' => $stations->count([]),
-            'active_station_count' => $stations->count(['isActive' => true]),
-            'forecast_summary' => $issues->summary(),
-        ]);
+        return $this->redirectToRoute('admin_dashboard_station_data_index');
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        return Dashboard::new()->setTitle('Pogodynka');
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkTo(StationCrudController::class, 'Stacje', 'fa fa-tower-broadcast')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(StationDataCrudController::class, 'Dane ze stacji', 'fa fa-cloud-sun');
+        yield MenuItem::linkTo(ForecastCrudController::class, 'Prognozy', 'fa fa-chart-line');
+        yield MenuItem::linkTo(TownCrudController::class, 'Miejscowości', 'fa fa-city')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(AdminUserCrudController::class, 'Konta', 'fa fa-users')->setPermission('ROLE_ADMIN');
     }
 }

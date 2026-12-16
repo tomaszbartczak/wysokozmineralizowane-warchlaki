@@ -44,7 +44,7 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
     <section className="flex flex-col gap-6" aria-labelledby="forecast-heading">
       {/* Karta główna: miejscowość, stan pogody i temperatura teraz */}
       {now && (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-black/10 p-5 dark:border-white/15">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-black/10 p-4 sm:p-5 dark:border-white/15">
           <div className="flex flex-col gap-1">
             <h2 id="forecast-heading" className="text-xl font-semibold">
               {town.name}
@@ -86,14 +86,15 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
       {/* Dziś co 3 godziny */}
       <div className="flex flex-col gap-2">
         <h3 className="font-semibold">{t.today}</h3>
-        <ol className="flex gap-2 overflow-x-auto pb-2">
+        {/* telefon: 4 kafelki w rzędzie (bez przewijania w bok), od md wszystkie 8 */}
+        <ol className="grid grid-cols-4 gap-2 md:grid-cols-8">
           {forecast.today.map((slot) => {
             const isNow = slot === now;
             return (
               <li
                 key={slot.time}
                 aria-current={isNow ? "time" : undefined}
-                className={`flex min-w-20 flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm ${
+                className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-3 text-sm ${
                   isNow
                     ? "border-foreground"
                     : "border-black/10 dark:border-white/15"
@@ -118,8 +119,8 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
         <h3 className="font-semibold">{t.nextDays}</h3>
         <ul className="divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/15 dark:border-white/15">
           {forecast.days.map((day) => (
-            <li key={day.date} className="flex items-center gap-3 px-4 py-3 text-sm">
-              <span className="w-36 shrink-0 first-letter:uppercase sm:w-48">{formatDay(day.date, lang)}</span>
+            <li key={day.date} className="flex items-center gap-2 px-3 py-3 text-sm sm:gap-3 sm:px-4">
+              <span className="min-w-0 flex-1 first-letter:uppercase sm:w-48 sm:flex-none">{formatDay(day.date, lang)}</span>
               <span className="text-2xl" aria-hidden="true">
                 {ICONS[day.condition]}
               </span>
@@ -129,7 +130,7 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
               <span className="ml-auto text-xs text-zinc-500 tabular-nums">
                 {day.precipitationProbability}%
               </span>
-              <span className="w-24 text-right tabular-nums">
+              <span className="w-20 shrink-0 text-right tabular-nums sm:w-24">
                 <span className="text-zinc-500">{formatTemp(day.temperatureMin)}</span>
                 {" / "}
                 <span className="font-medium">{formatTemp(day.temperatureMax)}</span>
@@ -139,7 +140,7 @@ export function ForecastView({ forecast, dict, lang, nowHour }: Props) {
         </ul>
       </div>
 
-      {/* Skąd wzięła się prognoza (triangulacja) */}
+      {/* Z których stacji wyliczono prognozę */}
       <p className="text-xs text-zinc-500">
         {t.basedOn}{" "}
         {forecast.stations

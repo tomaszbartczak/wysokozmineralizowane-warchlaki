@@ -1,0 +1,9 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Import danych ze stacji{% endblock %}
+
+{% block main %}
+    <p>Kolumny: <code>station_code, valid_from, temperature, precipitation_mm, precipitation_probability, wind_speed, humidity, pressure, condition</code>.
+        Data w formacie <code>RRRR-MM-DD GG:MM</code>, stan pogody np. <code>clear</code>, <code>cloudy</code>, <code>rain</code>.</p>
+    {{ form(form) }}
+{% endblock %}

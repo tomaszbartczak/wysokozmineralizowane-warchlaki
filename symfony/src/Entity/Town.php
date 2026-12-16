@@ -6,6 +6,8 @@ use App\Enum\TownType;
 use App\Repository\TownRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Miejscowość w Polsce (import z rejestru TERYT / PRNG).
@@ -14,6 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'town')]
 #[ORM\Index(name: 'idx_town_name_search', columns: ['name_search'])]
 #[ORM\UniqueConstraint(name: 'uniq_town_teryt_simc', columns: ['teryt_simc'])]
+#[UniqueEntity('terytSimc', message: 'Ten kod SIMC ma już inna miejscowość.')]
 class Town
 {
     #[ORM\Id]
@@ -26,6 +29,7 @@ class Town
     private ?string $terytSimc = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank]
     private string $name;
 
     /** Nazwa małymi literami bez polskich znaków — do podpowiedzi (LIKE 'lod%'). */
@@ -36,28 +40,36 @@ class Town
     private TownType $type;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank]
     private string $voivodeship;
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $county = null;
 
     #[ORM\Column(type: Types::FLOAT)]
+    #[Assert\Range(min: 49.0, max: 54.9)]
     private float $latitude;
 
     #[ORM\Column(type: Types::FLOAT)]
+    #[Assert\Range(min: 14.1, max: 24.2)]
     private float $longitude;
 
     /** Liczba mieszkańców — do sortowania podpowiedzi. */
     #[ORM\Column(nullable: true)]
     private ?int $population = null;
 
-    public function __construct(string $name, TownType $type, string $voivodeship, float $latitude, float $longitude)
+    public function __construct(string $name = '', TownType $type = TownType::Village, string $voivodeship = '', float $latitude = 52.0, float $longitude = 19.0)
     {
         $this->setName($name);
         $this->type = $type;
         $this->voivodeship = $voivodeship;
         $this->latitude = $latitude;
         $this->longitude = $longitude;
+    }
+
+    public function __toString(): string
+    {
+        return sprintf('%s (%s)', $this->name, $this->voivodeship);
     }
 
     /** Zamienia tekst na postać do wyszukiwania: "Łódź" -> "lodz". */
@@ -94,10 +106,10 @@ class Town
     }
 
     /** Ustawia nazwę i od razu aktualizuje pole do wyszukiwania. */
-    public function setName(string $name): static
+    public function setName(?string $name): static
     {
-        $this->name = $name;
-        $this->nameSearch = self::normalize($name);
+        $this->name = (string) $name;
+        $this->nameSearch = self::normalize($this->name);
 
         return $this;
     }
@@ -124,9 +136,9 @@ class Town
         return $this->voivodeship;
     }
 
-    public function setVoivodeship(string $voivodeship): static
+    public function setVoivodeship(?string $voivodeship): static
     {
-        $this->voivodeship = $voivodeship;
+        $this->voivodeship = (string) $voivodeship;
 
         return $this;
     }
@@ -148,9 +160,9 @@ class Town
         return $this->latitude;
     }
 
-    public function setLatitude(float $latitude): static
+    public function setLatitude(?float $latitude): static
     {
-        $this->latitude = $latitude;
+        $this->latitude = (float) $latitude;
 
         return $this;
     }
@@ -160,9 +172,9 @@ class Town
         return $this->longitude;
     }
 
-    public function setLongitude(float $longitude): static
+    public function setLongitude(?float $longitude): static
     {
-        $this->longitude = $longitude;
+        $this->longitude = (float) $longitude;
 
         return $this;
     }

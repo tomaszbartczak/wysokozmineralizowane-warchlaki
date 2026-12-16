@@ -3,12 +3,16 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # Konta administratorów z tabeli admin_user (tworzone komendą app:admin:create).
+    # Konta panelu z tabeli admin_user (tworzone komendą app:admin:create). Login = e-mail.
     providers:
         admin_user_provider:
             entity:
                 class: App\Entity\AdminUser
-                property: username
+                property: email
+
+    # Administrator może wszystko to, co meteorolog, i więcej.
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_METEOROLOGIST
 
     firewalls:
         dev:
@@ -46,7 +50,8 @@ security:
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        # stacje i miejscowości są dodatkowo tylko dla admina (#[IsGranted] w kontrolerach)
+        - { path: ^/admin, roles: ROLE_METEOROLOGIST }
 
 when@test:
     security:

@@ -1,0 +1,9 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Generowanie danych ze stacji{% endblock %}
+
+{% block main %}
+    <p>Dodaje brakujące dane aktywnych stacji od wczoraj do 5 dni naprzód. Istniejących rekordów nie zmienia.</p>
+    {# formularz Symfony: token CSRF dodaje się sam #}
+    {{ form(form) }}
+{% endblock %}

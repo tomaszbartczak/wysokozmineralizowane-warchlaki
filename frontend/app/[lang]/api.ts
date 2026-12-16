@@ -27,8 +27,6 @@ export type ForecastSlot = {
   precipitationMm: number;
   precipitationProbability: number;
   windSpeed: number;
-  windDirection: number;
-  cloudCover: number;
   humidity: number;
   pressure: number;
   condition: WeatherCondition;
@@ -47,7 +45,7 @@ export type ForecastDay = {
 export type Forecast = {
   town: Town;
   date: string;
-  method: "station" | "triangulation" | "idw";
+  method: "idw";
   stations: { code: string; name: string; meteorologist: string; weight: number }[];
   today: ForecastSlot[];
   days: ForecastDay[];

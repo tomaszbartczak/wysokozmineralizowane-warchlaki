@@ -7,7 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Udział stacji w jednym głosie. Wagi są zamrożoną kopią z town_station_weight,
+ * Udział stacji w jednym głosie. Wagi są kopią z chwili głosowania,
  * więc późniejsza zmiana układu stacji nie zmienia historycznych wyników rankingu.
  */
 #[ORM\Entity(repositoryClass: VoteStationShareRepository::class)]

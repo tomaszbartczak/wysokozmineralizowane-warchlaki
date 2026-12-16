@@ -37,7 +37,6 @@
     "precipitation": "Opady",
     "precipitationProbability": "Szansa opadów",
     "wind": "Wiatr",
-    "cloudCover": "Zachmurzenie",
     "humidity": "Wilgotność",
     "pressure": "Ciśnienie",
     "min": "min.",
@@ -45,11 +44,9 @@
     "basedOn": "Prognoza wyliczona na podstawie stacji:",
     "now": "Teraz",
     "loading": "Wczytywanie prognozy…",
-    "noData": "Brak prognozy dla tej miejscowości — administrator musi uruchomić generator prognoz.",
+    "noData": "Brak prognozy dla tej miejscowości — administrator musi wygenerować dane stacji.",
     "methods": {
-      "station": "prosto ze stacji",
-      "triangulation": "triangulacja z 3 najbliższych stacji",
-      "idw": "średnia ważona odległością (poza siatką stacji)"
+      "idw": "średnia ważona odległością z 3 najbliższych stacji"
     }
   },
   "conditions": {

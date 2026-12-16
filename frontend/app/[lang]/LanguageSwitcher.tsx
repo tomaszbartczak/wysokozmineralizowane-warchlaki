@@ -26,7 +26,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
           href={pathFor(locale)}
           onClick={() => remember(locale)}
           aria-current={locale === current ? "true" : undefined}
-          className={`rounded px-2 py-1 uppercase ${
+          className={`rounded px-3 py-2 uppercase ${
             locale === current ? "bg-foreground text-background" : "hover:bg-black/5 dark:hover:bg-white/10"
           }`}
         >

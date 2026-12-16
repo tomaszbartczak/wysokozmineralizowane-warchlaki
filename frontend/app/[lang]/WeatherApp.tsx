@@ -183,7 +183,8 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
         <label htmlFor="town" className="sr-only">
           {dict.search.label}
         </label>
-        <div className="flex gap-2">
+        {/* telefon: przycisk pod polem na całą szerokość; od sm obok */}
+        <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <input
               id="town"

@@ -2,11 +2,14 @@
 
 namespace App\Enum;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 /**
  * Ogólny stan pogody w danym przedziale 3h.
  * Wartości są kodami — tłumaczenie na teksty i ikony robi frontend (i18n).
  */
-enum WeatherCondition: string
+enum WeatherCondition: string implements TranslatableInterface
 {
     case Clear = 'clear';
     case PartlyCloudy = 'partly_cloudy';
@@ -23,7 +26,7 @@ enum WeatherCondition: string
         return in_array($this, [self::Rain, self::Snow, self::Sleet, self::Storm], true);
     }
 
-    /** Polska etykieta — tylko do panelu admina (publiczny frontend ma własne słowniki). */
+    /** Polska etykieta w panelu (publiczny frontend ma własne słowniki). */
     public function label(): string
     {
         return match ($this) {
@@ -38,19 +41,8 @@ enum WeatherCondition: string
         };
     }
 
-    /** Odczyt stanu z pliku importu: kod (np. "partly_cloudy") albo polska etykieta (np. "pochmurno"). */
-    public static function fromInput(string $value): ?self
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        $value = mb_strtolower(trim($value));
-        if (($case = self::tryFrom($value)) !== null) {
-            return $case;
-        }
-        foreach (self::cases() as $case) {
-            if ($case->label() === $value) {
-                return $case;
-            }
-        }
-
-        return null;
+        return $this->label();
     }
 }

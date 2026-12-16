@@ -37,7 +37,6 @@
     "precipitation": "Precipitation",
     "precipitationProbability": "Chance of precipitation",
     "wind": "Wind",
-    "cloudCover": "Cloud cover",
     "humidity": "Humidity",
     "pressure": "Pressure",
     "min": "min",
@@ -45,11 +44,9 @@
     "basedOn": "Forecast calculated from stations:",
     "now": "Now",
     "loading": "Loading forecast…",
-    "noData": "No forecast for this town yet — the administrator needs to run the forecast generator.",
+    "noData": "No forecast for this town yet — the administrator needs to generate station data.",
     "methods": {
-      "station": "straight from the station",
-      "triangulation": "triangulated from the 3 nearest stations",
-      "idw": "distance-weighted average (outside the station grid)"
+      "idw": "distance-weighted average of the 3 nearest stations"
     }
   },
   "conditions": {

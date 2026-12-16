@@ -4,6 +4,7 @@
 |---|---|---|
 | `stations.json` | 8 stacji pomiarowych (fikcyjni meteorolodzy) | `php bin/console app:stations:seed` |
 | `towns.csv` | 44 664 miejscowości (1026 miast + 43 638 wsi) | `php bin/console app:towns:import` |
+| (losowane) | dane stacji od wczoraj do 5 dni naprzód | `php bin/console app:weather:generate` |
 
 ## Skąd jest `towns.csv`
 

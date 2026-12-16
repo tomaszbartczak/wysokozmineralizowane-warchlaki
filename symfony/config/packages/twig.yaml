@@ -1,7 +1,5 @@
 twig:
     file_name_pattern: '*.twig'
-    # Wspólny wygląd pól formularzy panelu admina.
-    form_themes: ['admin/_form_theme.html.twig']
 
 when@test:
     twig:

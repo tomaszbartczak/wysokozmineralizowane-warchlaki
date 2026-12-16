@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\StationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Stacja pomiarowa prowadzona przez (wyobrażonego) meteorologa.
@@ -13,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: StationRepository::class)]
 #[ORM\Table(name: 'station')]
 #[ORM\UniqueConstraint(name: 'uniq_station_code', columns: ['code'])]
+#[UniqueEntity('code', message: 'Stacja o tym kodzie już istnieje.')]
 class Station
 {
     #[ORM\Id]
@@ -22,18 +25,26 @@ class Station
 
     /** Krótki kod, np. "KRK-01". */
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 20)]
     private string $code;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 100)]
     private string $name;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 100)]
     private string $meteorologistName;
 
     #[ORM\Column(type: Types::FLOAT)]
+    #[Assert\Range(min: 49.0, max: 54.9, notInRangeMessage: 'Szerokość musi być w granicach Polski ({{ min }}–{{ max }}).')]
     private float $latitude;
 
     #[ORM\Column(type: Types::FLOAT)]
+    #[Assert\Range(min: 14.1, max: 24.2, notInRangeMessage: 'Długość musi być w granicach Polski ({{ min }}–{{ max }}).')]
     private float $longitude;
 
     #[ORM\Column]
@@ -42,7 +53,7 @@ class Station
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(string $code, string $name, string $meteorologistName, float $latitude, float $longitude)
+    public function __construct(string $code = '', string $name = '', string $meteorologistName = '', float $latitude = 52.0, float $longitude = 19.0)
     {
         $this->code = $code;
         $this->name = $name;
@@ -50,6 +61,11 @@ class Station
         $this->latitude = $latitude;
         $this->longitude = $longitude;
         $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function __toString(): string
+    {
+        return $this->name;
     }
 
     public function getId(): ?int
@@ -62,9 +78,9 @@ class Station
         return $this->code;
     }
 
-    public function setCode(string $code): static
+    public function setCode(?string $code): static
     {
-        $this->code = $code;
+        $this->code = mb_strtoupper(trim((string) $code));
 
         return $this;
     }
@@ -74,9 +90,9 @@ class Station
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(?string $name): static
     {
-        $this->name = $name;
+        $this->name = (string) $name;
 
         return $this;
     }
@@ -86,9 +102,9 @@ class Station
         return $this->meteorologistName;
     }
 
-    public function setMeteorologistName(string $meteorologistName): static
+    public function setMeteorologistName(?string $meteorologistName): static
     {
-        $this->meteorologistName = $meteorologistName;
+        $this->meteorologistName = (string) $meteorologistName;
 
         return $this;
     }
@@ -98,9 +114,9 @@ class Station
         return $this->latitude;
     }
 
-    public function setLatitude(float $latitude): static
+    public function setLatitude(?float $latitude): static
     {
-        $this->latitude = $latitude;
+        $this->latitude = (float) $latitude;
 
         return $this;
     }
@@ -110,9 +126,9 @@ class Station
         return $this->longitude;
     }
 
-    public function setLongitude(float $longitude): static
+    public function setLongitude(?float $longitude): static
     {
-        $this->longitude = $longitude;
+        $this->longitude = (float) $longitude;
 
         return $this;
     }
