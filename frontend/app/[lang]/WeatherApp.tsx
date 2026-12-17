@@ -36,6 +36,7 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [lastTown, setLastTown] = useState<Town | null>(null);
 
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSearch = useRef<AbortController | null>(null);
@@ -66,6 +67,7 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
 
   const showForecast = (town: Town) => {
     const requestId = ++forecastRequest.current;
+    setLastTown(town);
     setQuery(town.name);
     setOpen(false);
     setSuggestions([]);
@@ -180,54 +182,59 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const activeId = open && highlighted >= 0 && suggestions[highlighted] ? `town-${suggestions[highlighted].id}` : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <form role="search" onSubmit={handleSubmit} className="flex flex-col gap-2">
         <label htmlFor="town" className="sr-only">
           {dict.search.label}
         </label>
         {/* telefon: przycisk pod polem na całą szerokość; od sm obok */}
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative flex-1">
-            <input
-              id="town"
-              type="text"
-              role="combobox"
-              aria-expanded={open}
-              aria-controls="town-suggestions"
-              aria-autocomplete="list"
-              aria-activedescendant={activeId}
-              autoComplete="off"
-              value={query}
-              placeholder={dict.search.placeholder}
-              onChange={(event) => handleChange(event.target.value)}
-              onKeyDown={handleKeyDown}
-              onBlur={() => setTimeout(() => setOpen(false), 150)}
-              className="w-full rounded-lg border border-black/15 bg-transparent px-4 py-3 pr-12 dark:border-white/20"
-            />
-            <button
-              type="button"
-              onClick={handleUseLocation}
-              disabled={locating}
-              aria-label={dict.search.useLocation}
-              title={dict.search.useLocation}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 hover:bg-black/5 disabled:opacity-50 dark:hover:bg-white/10"
-            >
-              {/* ikona celownika = "moja lokalizacja" */}
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="7" />
-                <circle cx="12" cy="12" r="2" />
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-              </svg>
-            </button>
+            <div className="flex h-14 items-center gap-3 rounded-xl border border-line-strong bg-panel pl-4 pr-1.5 focus-within:border-accent">
+              <span className="font-mono text-accent" aria-hidden="true">
+                ›
+              </span>
+              <input
+                id="town"
+                type="text"
+                role="combobox"
+                aria-expanded={open}
+                aria-controls="town-suggestions"
+                aria-autocomplete="list"
+                aria-activedescendant={activeId}
+                autoComplete="off"
+                value={query}
+                placeholder={dict.search.placeholder}
+                onChange={(event) => handleChange(event.target.value)}
+                onKeyDown={handleKeyDown}
+                onBlur={() => setTimeout(() => setOpen(false), 150)}
+                className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted focus:outline-none sm:text-lg"
+              />
+              <button
+                type="button"
+                onClick={handleUseLocation}
+                disabled={locating}
+                aria-label={dict.search.useLocation}
+                title={dict.search.useLocation}
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-raised text-data transition hover:text-accent disabled:opacity-50"
+              >
+                {/* ikona celownika = "moja lokalizacja" */}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={locating ? "animate-spin motion-reduce:animate-none" : ""}>
+                  <circle cx="12" cy="12" r="7" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                </svg>
+              </button>
+            </div>
 
             {open && (
               <ul
                 id="town-suggestions"
                 role="listbox"
-                className="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-lg border border-black/15 bg-background shadow-lg dark:border-white/20"
+                className="absolute z-10 mt-2 max-h-80 w-full overflow-auto rounded-xl border border-line-strong bg-panel py-1 shadow-2xl shadow-black/50"
               >
                 {suggestions.length === 0 ? (
-                  <li className="px-4 py-3 text-sm text-zinc-500">
+                  <li className="px-4 py-3 text-sm text-muted">
                     {dict.search.noResults.replace("{query}", query.trim())}
                   </li>
                 ) : (
@@ -242,12 +249,12 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
                         showForecast(town);
                       }}
                       onMouseEnter={() => setHighlighted(index)}
-                      className={`flex cursor-pointer flex-col px-4 py-2 ${
-                        index === highlighted ? "bg-black/5 dark:bg-white/10" : ""
+                      className={`flex cursor-pointer flex-col border-l-2 px-4 py-2.5 ${
+                        index === highlighted ? "border-accent bg-raised" : "border-transparent"
                       }`}
                     >
                       <span className="font-medium">{town.name}</span>
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-muted">
                         {town.type === "city" ? dict.search.city : dict.search.village}
                         {town.county ? ` · ${dict.search.county} ${town.county}` : ""} · {town.voivodeship}
                       </span>
@@ -257,28 +264,65 @@ export function WeatherApp({ dict, lang }: { dict: Dictionary; lang: Locale }) {
               </ul>
             )}
           </div>
-          <button type="submit" className="rounded-lg bg-foreground px-4 py-3 font-medium text-background">
+          <button
+            type="submit"
+            className="h-14 rounded-xl bg-accent px-7 font-mono text-sm font-semibold uppercase tracking-wider text-background transition hover:bg-accent-soft"
+          >
             {dict.search.button}
           </button>
         </div>
         {notice && (
-          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p role="status" className="font-mono text-sm text-muted">
             {notice}
           </p>
         )}
       </form>
 
-      {status.kind === "idle" && <p className="text-zinc-500">{dict.home.emptyState}</p>}
+      {/* Stan pusty: nic jeszcze nie wybrano */}
+      {status.kind === "idle" && (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 12l6-6" />
+          </svg>
+          <p className="max-w-md text-muted">{dict.home.emptyState}</p>
+        </div>
+      )}
+
+      {/* Wczytywanie: szkielet układu prognozy */}
       {status.kind === "loading" && (
-        <p aria-live="polite" className="text-zinc-500">
-          {dict.forecast.loading}
-        </p>
+        <div aria-live="polite" className="flex flex-col gap-5">
+          <p className="font-mono text-sm text-muted">{dict.forecast.loading}</p>
+          <div className="grid gap-5 md:grid-cols-3" aria-hidden="true">
+            <div className="h-44 animate-pulse rounded-2xl bg-panel md:col-span-2" />
+            <div className="h-44 animate-pulse rounded-2xl bg-panel" />
+          </div>
+          <div className="h-40 animate-pulse rounded-2xl bg-panel" aria-hidden="true" />
+        </div>
       )}
+
+      {/* Błąd: komunikat i ponowienie dla tej samej miejscowości */}
       {status.kind === "error" && (
-        <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-          {status.message}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent bg-panel px-5 py-4">
+          <p className="flex items-center gap-3 text-accent-soft">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-accent">
+              <path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01" />
+            </svg>
+            {status.message}
+          </p>
+          {lastTown && (
+            <button
+              type="button"
+              onClick={() => showForecast(lastTown)}
+              className="rounded-lg border border-accent px-4 py-2 font-mono text-sm font-semibold text-accent transition hover:bg-accent hover:text-background"
+            >
+              {dict.ranking.retry}
+            </button>
+          )}
+        </div>
       )}
+
       {status.kind === "ready" && (
         <ForecastView
           key={status.forecast.town.id}

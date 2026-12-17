@@ -11,9 +11,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{dict.home.heading}</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">{dict.home.intro}</p>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold sm:text-3xl">{dict.home.heading}</h1>
+        <p className="max-w-3xl text-muted">{dict.home.intro}</p>
       </div>
       <WeatherApp dict={dict} lang={lang} />
     </div>

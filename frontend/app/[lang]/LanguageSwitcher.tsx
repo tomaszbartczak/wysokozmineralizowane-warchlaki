@@ -19,15 +19,17 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
   };
 
   return (
-    <nav aria-label={label} className="flex gap-1 text-sm">
+    <nav aria-label={label} className="flex gap-1 font-mono text-sm font-semibold">
       {locales.map((locale) => (
         <Link
           key={locale}
           href={pathFor(locale)}
           onClick={() => remember(locale)}
           aria-current={locale === current ? "true" : undefined}
-          className={`rounded px-3 py-2 uppercase ${
-            locale === current ? "bg-foreground text-background" : "hover:bg-black/5 dark:hover:bg-white/10"
+          className={`rounded-lg border px-3 py-2 uppercase transition ${
+            locale === current
+              ? "border-accent text-accent"
+              : "border-line-strong text-muted hover:text-foreground"
           }`}
         >
           {locale}
